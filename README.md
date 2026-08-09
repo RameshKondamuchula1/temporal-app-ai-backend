@@ -4,6 +4,7 @@ AI-powered backend for the **Meenu** seller chatbot.
 
 Stack: **Java 17**, **Spring Boot**, **Temporal**, **LangChain4J**, **OpenAI-compatible ChatModel**, REST + Swagger.
 
+
 ## Architecture
 
 ```text
