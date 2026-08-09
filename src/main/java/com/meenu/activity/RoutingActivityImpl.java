@@ -3,6 +3,7 @@ package com.meenu.activity;
 import com.meenu.agent.RoutingAgent;
 import com.meenu.model.AppState;
 import com.meenu.model.enums.RoutingDecision;
+import com.meenu.util.UserMessageCommands;
 import io.temporal.spring.boot.ActivityImpl;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -22,6 +23,11 @@ public class RoutingActivityImpl implements RoutingActivity {
     public RoutingDecision route(AppState appState) {
         if (appState == null || !StringUtils.hasText(appState.getUserMessage())) {
             return RoutingDecision.INVALID;
+        }
+
+        if (UserMessageCommands.isNewSessionRequest(appState.getUserMessage())) {
+            log.info("New session command detected; routing END for message='{}'", appState.getUserMessage());
+            return RoutingDecision.END;
         }
 
         int productCount = CollectionUtils.isEmpty(appState.getProducts()) ? 0 : appState.getProducts().size();

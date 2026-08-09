@@ -5,6 +5,7 @@ import com.meenu.activity.RoutingActivity;
 import com.meenu.model.AppState;
 import com.meenu.model.dto.WorkflowQueryResponse;
 import com.meenu.model.enums.RoutingDecision;
+import com.meenu.util.UserMessageCommands;
 import io.temporal.activity.ActivityOptions;
 import io.temporal.common.RetryOptions;
 import io.temporal.spring.boot.WorkflowImpl;
@@ -113,10 +114,12 @@ public class SellerWorkflowImpl implements SellerWorkflow {
                 appState.setErrorMessage("Invalid or unsupported request");
             }
             case END -> {
-                appState.setAssistantMessage(
-                        appState.getAssistantMessage() == null
-                                ? "Goodbye! Meenu workflow completed."
-                                : appState.getAssistantMessage());
+                clearConversationCache();
+                if (UserMessageCommands.isNewSessionRequest(appState.getUserMessage())) {
+                    appState.setAssistantMessage("Starting a new conversation. May I help you?");
+                } else if (appState.getAssistantMessage() == null) {
+                    appState.setAssistantMessage("Goodbye! Meenu workflow completed.");
+                }
                 appState.setEndWorkflow(true);
             }
             default -> {
@@ -155,6 +158,12 @@ public class SellerWorkflowImpl implements SellerWorkflow {
             appendHistory("user: " + initialState.getUserMessage());
         }
         appState.setWaitingForUserInput(false);
+    }
+
+    private void clearConversationCache() {
+        appState.setProducts(new ArrayList<>());
+        appState.setLastQueryParams(null);
+        appState.setErrorMessage(null);
     }
 
     private void appendHistory(String entry) {

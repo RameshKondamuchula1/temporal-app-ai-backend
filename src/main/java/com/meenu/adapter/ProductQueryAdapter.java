@@ -39,6 +39,15 @@ public class ProductQueryAdapter {
         log.info("Extracted product query params: {}", params);
 
         List<AppState.ProductReport> products = sellerMaintenanceClient.getProducts(params);
+        appState.setLastQueryParams(params);
+        appState.setProducts(products);
+
+        if (products.isEmpty()) {
+            appState.setAssistantMessage("Hi Hello, Looks like No products available for your query");
+            appState.setErrorMessage(null);
+            return appState;
+        }
+
         String productsJson = toJson(products);
         String assistantMessage = formatMessageAgent.formatMessage(
                 appState.getUserMessage(),
@@ -46,8 +55,6 @@ public class ProductQueryAdapter {
                 productsJson,
                 products.size());
 
-        appState.setLastQueryParams(params);
-        appState.setProducts(products);
         appState.setAssistantMessage(assistantMessage);
         appState.setErrorMessage(null);
         return appState;

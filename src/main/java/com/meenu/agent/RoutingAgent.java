@@ -26,6 +26,7 @@ public interface RoutingAgent {
             - Queries about orders, products, delivery, payment, returns, last day/week/7 days -> GET_PRODUCTS
             - Greetings alone without a task -> INVALID (ask for a product/order query)
             - "bye", "done", "exit", "stop", "that's all" -> END
+            - "new chat", "start new conversation" -> END (start a fresh session)
             - Prefer GET_PRODUCTS when the user asks for order/product information even if phrasing varies
 
             Respond with ONLY the enum value name, nothing else.
