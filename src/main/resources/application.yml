@@ -15,7 +15,7 @@ server:
 
 meenu:
   ai:
-    api-key: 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
+    api-key: {OPENAI_KEY}
     model-name: gpt-5.4-mini
     temperature: 0.1
     timeout-seconds: 60
