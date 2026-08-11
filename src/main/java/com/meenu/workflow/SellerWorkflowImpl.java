@@ -5,6 +5,7 @@ import com.meenu.activity.RoutingActivity;
 import com.meenu.model.AppState;
 import com.meenu.model.dto.WorkflowQueryResponse;
 import com.meenu.model.enums.RoutingDecision;
+import com.meenu.util.SellerChatbotMessages;
 import com.meenu.util.UserMessageCommands;
 import io.temporal.activity.ActivityOptions;
 import io.temporal.common.RetryOptions;
@@ -107,10 +108,7 @@ public class SellerWorkflowImpl implements SellerWorkflow {
                 applyActivityResult(updated);
             }
             case INVALID -> {
-                appState.setAssistantMessage(
-                        "I can help with seller product and order status. "
-                                + "Try: \"Fetch me products status of last 7 days orders\" "
-                                + "or \"Fetch me Last week orders with payment status pending\".");
+                appState.setAssistantMessage(SellerChatbotMessages.buildInvalidQueryMessage());
                 appState.setErrorMessage("Invalid or unsupported request");
             }
             case END -> {

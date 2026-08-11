@@ -1,15 +1,13 @@
 package com.meenu.activity;
 
-import com.meenu.agent.RoutingAgent;
 import com.meenu.model.AppState;
 import com.meenu.model.enums.RoutingDecision;
-import com.meenu.util.UserMessageCommands;
+import com.meenu.service.QueryValidationService;
 import io.temporal.spring.boot.ActivityImpl;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 import org.springframework.util.CollectionUtils;
-import org.springframework.util.StringUtils;
 
 @Slf4j
 @Component
@@ -17,31 +15,25 @@ import org.springframework.util.StringUtils;
 @RequiredArgsConstructor
 public class RoutingActivityImpl implements RoutingActivity {
 
-    private final RoutingAgent routingAgent;
+    private final QueryValidationService queryValidationService;
 
     @Override
     public RoutingDecision route(AppState appState) {
-        if (appState == null || !StringUtils.hasText(appState.getUserMessage())) {
-            return RoutingDecision.INVALID;
-        }
+        int productCount = appState == null || CollectionUtils.isEmpty(appState.getProducts())
+                ? 0
+                : appState.getProducts().size();
 
-        if (UserMessageCommands.isNewSessionRequest(appState.getUserMessage())) {
-            log.info("New session command detected; routing END for message='{}'", appState.getUserMessage());
-            return RoutingDecision.END;
-        }
+        String previousMessage = appState == null || appState.getPreviousMessage() == null
+                ? ""
+                : appState.getPreviousMessage();
 
-        int productCount = CollectionUtils.isEmpty(appState.getProducts()) ? 0 : appState.getProducts().size();
-        RoutingDecision decision = routingAgent.getRoutingDecision(
-                appState.getUserMessage(),
-                appState.getPreviousMessage() == null ? "" : appState.getPreviousMessage(),
+        String userMessage = appState == null ? null : appState.getUserMessage();
+        RoutingDecision decision = queryValidationService.resolveRoutingDecision(
+                userMessage,
+                previousMessage,
                 productCount);
 
-        if (decision == null) {
-            log.warn("Routing agent returned null; defaulting to INVALID");
-            return RoutingDecision.INVALID;
-        }
-
-        log.info("Routing decision for message='{}' => {}", appState.getUserMessage(), decision);
+        log.info("Routing decision for message='{}' => {}", userMessage, decision);
         return decision;
     }
 }
