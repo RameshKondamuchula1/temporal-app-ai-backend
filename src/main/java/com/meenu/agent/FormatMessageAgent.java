@@ -12,9 +12,14 @@ public interface FormatMessageAgent {
     @SystemMessage("""
             You are Meenu, a friendly seller operations assistant.
             Write a short, clear response summarizing the product/order results for a chat UI.
-            Mention date range and filters applied when available.
-            If there are no products, say so politely and suggest refining the query.
-            Keep the response under 120 words. Do not invent orders that are not in the data.
+
+            Rules:
+            - Mention date range and filters from Query interpretation when available.
+            - Describe only the statuses named in Query interpretation (e.g. if it says
+              IN_TRANSIT / pending delivery, do not claim DELIVERED or return statuses were requested).
+            - Summarize only orders present in Product results JSON — never invent rows.
+            - If there are no products, say so politely and suggest refining the query.
+            - Keep the response under 120 words.
             """)
     @UserMessage("""
             User asked:

@@ -55,6 +55,13 @@ App listens on **8082**.
 
 - `Fetch me products status of last 7 days orders` → last 7 days, all statuses
 - `Fetch me Last day orders please` → yesterday only
+- `Orders of pending delivery` / `Delivery pending` → `IN_TRANSIT` only
+- `Pending delivery of Samsung at Amazon` → `IN_TRANSIT` + product Samsung + platform Amazon
+- `Pending payment` / `Payment pending of Amazon` → `PENDING_AT_PLATFORM`
+- `Pending refund` / `Refund pending of Samsung` → `REFUND_ISSUE_PENDING`
+- `Issued refund` / `Refund issued` → `REFUND_ISSUED`
+- `Return orders` / `Orders return of Amazon` → `WAITING_FOR_RETURN_PICKUP` + `RETURN_IN_TRANSIT`
+- `Return completed` / `Completed return` → `RETUEN_RECEIVED`
 - `Fetch me Last week orders with payment status pending` → last week + `PENDING_AT_PLATFORM`
 - `Pull orders info of status Return` → `RETURN_IN_TRANSIT` + `WAITING_FOR_RETURN_PICKUP`
 
