@@ -1,5 +1,6 @@
 package com.meenu.model;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import com.meenu.model.enums.DeliveryStatus;
 import com.meenu.model.enums.PaymentStatus;
 import com.meenu.model.enums.PlatformName;
@@ -57,6 +58,8 @@ public class AppState implements Serializable {
         @Builder.Default
         private List<DeliveryStatus> deliveryStatuses = new ArrayList<>();
         private PaymentStatus paymentStatus;
+        /** When true, only defect products; null means no defect filter. */
+        private Boolean isDefect;
         @Builder.Default
         private int page = 0;
         @Builder.Default
@@ -86,5 +89,8 @@ public class AppState implements Serializable {
         private PaymentStatus paymentStatus;
         private String orderDate;
         private String remarks;
+
+        @JsonProperty("isDefect")
+        private boolean isDefect;
     }
 }

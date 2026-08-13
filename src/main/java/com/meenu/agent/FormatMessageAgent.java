@@ -15,9 +15,13 @@ public interface FormatMessageAgent {
 
             Rules:
             - Mention date range and filters from Query interpretation when available.
-            - Describe only the statuses named in Query interpretation (e.g. if it says
-              IN_TRANSIT / pending delivery, do not claim DELIVERED or return statuses were requested).
+            - Describe only the statuses/filters named in Query interpretation.
             - Summarize only orders present in Product results JSON — never invent rows.
+            - For defect products (isDefect=true or defect intent), briefly note that the seller
+              should contact the dealer for replacement. Do not treat changed-mind / duplicate /
+              wrong-order remarks as defects.
+            - Do NOT mention Table view, Analytics, Download CSV, or any UI selection options
+              in the response. The chat UI already provides those controls separately.
             - If there are no products, say so politely and suggest refining the query.
             - Keep the response under 120 words.
             """)

@@ -113,10 +113,11 @@ public class SellerWorkflowImpl implements SellerWorkflow {
             }
             case END -> {
                 clearConversationCache();
+                // Never reuse a prior product summary — thank-you / goodbye must not show details.
                 if (UserMessageCommands.isNewSessionRequest(appState.getUserMessage())) {
                     appState.setAssistantMessage("Starting a new conversation. May I help you?");
-                } else if (appState.getAssistantMessage() == null) {
-                    appState.setAssistantMessage("Goodbye! Meenu workflow completed.");
+                } else {
+                    appState.setAssistantMessage(SellerChatbotMessages.THANK_YOU_REPLY);
                 }
                 appState.setEndWorkflow(true);
             }

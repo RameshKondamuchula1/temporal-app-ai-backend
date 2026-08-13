@@ -61,5 +61,8 @@ public final class SellerApiDtos {
         private PaymentStatus paymentStatus;
         private LocalDate orderDate;
         private String remarks;
+
+        @JsonProperty("isDefect")
+        private boolean isDefect;
     }
 }

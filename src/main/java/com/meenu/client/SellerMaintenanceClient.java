@@ -85,11 +85,19 @@ public class SellerMaintenanceClient {
             if (params.getPaymentStatus() != null) {
                 builder = builder.queryParam("paymentStatus", params.getPaymentStatus().name());
             }
+            if (params.getIsDefect() != null) {
+                builder = builder.queryParam("isDefect", params.getIsDefect());
+            }
             return builder.build();
         };
 
-        log.info("Calling SellerMaintainance getReport fromDate={}, toDate={}, deliveryStatus={}, paymentStatus={}",
-                params.getFromDate(), params.getToDate(), deliveryStatus, params.getPaymentStatus());
+        log.info(
+                "Calling SellerMaintainance getReport fromDate={}, toDate={}, deliveryStatus={}, paymentStatus={}, isDefect={}",
+                params.getFromDate(),
+                params.getToDate(),
+                deliveryStatus,
+                params.getPaymentStatus(),
+                params.getIsDefect());
 
         SellerApiDtos.PaginatedReportResponse response = sellerRestClient.get()
                 .uri(uriFunction)
@@ -98,11 +106,12 @@ public class SellerMaintenanceClient {
 
         if (response == null || CollectionUtils.isEmpty(response.getProducts())) {
             log.warn(
-                    "SellerMaintainance returned no products for fromDate={}, toDate={}, deliveryStatus={}, paymentStatus={}",
+                    "SellerMaintainance returned no products for fromDate={}, toDate={}, deliveryStatus={}, paymentStatus={}, isDefect={}",
                     params.getFromDate(),
                     params.getToDate(),
                     deliveryStatus,
-                    params.getPaymentStatus());
+                    params.getPaymentStatus(),
+                    params.getIsDefect());
         } else {
             log.info(
                     "SellerMaintainance returned {} products (totalElements={})",
@@ -122,6 +131,7 @@ public class SellerMaintenanceClient {
                 .paymentStatus(order.getPaymentStatus())
                 .orderDate(order.getOrderDate() == null ? null : order.getOrderDate().toString())
                 .remarks(order.getRemarks())
+                .isDefect(order.isDefect())
                 .build();
     }
 }

@@ -62,10 +62,15 @@ App listens on **8082**.
 - `Issued refund` / `Refund issued` → `REFUND_ISSUED`
 - `Return orders` / `Orders return of Amazon` → `WAITING_FOR_RETURN_PICKUP` + `RETURN_IN_TRANSIT`
 - `Return completed` / `Completed return` → `RETUEN_RECEIVED`
+- `show last Monday defects products` → `isDefect=true` + last Monday order date
+- `show last Monday defects products from Amazon` → defects + Amazon + last Monday
+- `show last Monday to Wednesday defects products of Samsung` → defects + Samsung + that range
+- `Thank You` / `thanks` → route `END` → "No Problem 😊 How may I further assist you?"
 - `Fetch me Last week orders with payment status pending` → last week + `PENDING_AT_PLATFORM`
 - `Pull orders info of status Return` → `RETURN_IN_TRANSIT` + `WAITING_FOR_RETURN_PICKUP`
 
 ## Routing decisions (extensible)
 
 Current: `GET_PRODUCTS`, `INVALID`, `END`  
+`Thank You` / goodbye completes the workflow (`END`). The next user message starts a new workflow.  
 Designed so future actions (notify platform/supplier, generate reports) can be added to the routing enum + workflow switch.

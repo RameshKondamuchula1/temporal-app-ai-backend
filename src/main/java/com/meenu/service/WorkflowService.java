@@ -126,7 +126,7 @@ public class WorkflowService {
     private WorkflowStartResponse buildEndWithoutWorkflowResponse(String userMessage) {
         String assistantMessage = UserMessageCommands.isNewSessionRequest(userMessage)
                 ? "Starting a new conversation. May I help you?"
-                : "Goodbye! Meenu workflow completed.";
+                : SellerChatbotMessages.THANK_YOU_REPLY;
 
         return WorkflowStartResponse.builder()
                 .workflowId(null)
