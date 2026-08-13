@@ -2,6 +2,7 @@ package com.meenu.config;
 
 import com.meenu.agent.FormatMessageAgent;
 import com.meenu.agent.GetProductsQueryParameterAgent;
+import com.meenu.agent.NotifyIntentAgent;
 import com.meenu.agent.RoutingAgent;
 import dev.langchain4j.model.chat.ChatModel;
 import dev.langchain4j.model.openai.OpenAiChatModel;
@@ -63,6 +64,13 @@ public class AiConfig {
     @Bean
     public FormatMessageAgent formatMessageAgent(ChatModel chatModel) {
         return AiServices.builder(FormatMessageAgent.class)
+                .chatModel(chatModel)
+                .build();
+    }
+
+    @Bean
+    public NotifyIntentAgent notifyIntentAgent(ChatModel chatModel) {
+        return AiServices.builder(NotifyIntentAgent.class)
                 .chatModel(chatModel)
                 .build();
     }

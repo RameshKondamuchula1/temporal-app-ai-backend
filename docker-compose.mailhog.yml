@@ -1,0 +1,12 @@
+# Local MailHog for Meenu email testing.
+# Usage: docker compose -f docker-compose.mailhog.yml up -d
+# SMTP: localhost:1025  |  UI: http://localhost:8025
+# Test recipient configured in application.yml: local_test@seller.com
+
+services:
+  mailhog:
+    image: mailhog/mailhog:v1.0.1
+    container_name: meenu-mailhog
+    ports:
+      - "1025:1025"
+      - "8025:8025"

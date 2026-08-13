@@ -34,12 +34,29 @@ public class AppState implements Serializable {
     @Builder.Default
     private boolean endWorkflow = false;
 
+    /**
+     * True while the current user turn's activities are running.
+     * Clients should poll query until processing is false and waitingForUserInput/endWorkflow settle.
+     */
+    @Builder.Default
+    private boolean processing = false;
+
     private RoutingDecision routingDecision;
 
     @Builder.Default
     private List<ProductReport> products = new ArrayList<>();
 
     private ProductQueryParams lastQueryParams;
+
+    /** Latest notification attempt (success or failure) for UI table view. */
+    private NotificationModels.NotificationResult lastNotification;
+
+    /** Last resolved notify intent — reused for "notify again" / "send again" follow-ups. */
+    private NotificationModels.NotifyIntent lastNotifyIntent;
+
+    /** Tracks Reminder 1 / 2 / 3… for identical notification payloads within this workflow. */
+    @Builder.Default
+    private NotificationModels.ReminderLedger reminderLedger = NotificationModels.ReminderLedger.builder().build();
 
     private String errorMessage;
 

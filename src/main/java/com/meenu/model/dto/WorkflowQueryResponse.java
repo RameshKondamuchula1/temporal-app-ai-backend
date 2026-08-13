@@ -1,6 +1,7 @@
 package com.meenu.model.dto;
 
 import com.meenu.model.AppState;
+import com.meenu.model.NotificationModels;
 import com.meenu.model.enums.RoutingDecision;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.AllArgsConstructor;
@@ -24,8 +25,10 @@ public class WorkflowQueryResponse {
     private String previousMessage;
     private boolean waitingForUserInput;
     private boolean endWorkflow;
+    private boolean processing;
     private RoutingDecision routingDecision;
     private List<AppState.ProductReport> products;
     private AppState.ProductQueryParams lastQueryParams;
+    private NotificationModels.NotificationResult lastNotification;
     private String errorMessage;
 }

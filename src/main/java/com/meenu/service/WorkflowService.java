@@ -3,6 +3,7 @@ package com.meenu.service;
 import com.meenu.model.AppState;
 import com.meenu.model.dto.WorkflowQueryResponse;
 import com.meenu.model.dto.WorkflowSignalRequest;
+import com.meenu.model.dto.WorkflowSignalResponse;
 import com.meenu.model.dto.WorkflowStartRequest;
 import com.meenu.model.dto.WorkflowStartResponse;
 import com.meenu.model.enums.RoutingDecision;
@@ -35,6 +36,11 @@ public class WorkflowService {
     @Value("${meenu.temporal.workflow-execution-timeout-minutes:20}")
     private long workflowExecutionTimeoutMinutes;
 
+    /**
+     * Starts the workflow asynchronously and returns the workflow id immediately.
+     * Clients should pause briefly, then call {@link #queryWorkflow(String)} for results.
+     * Invalid / irrelevant messages never start a workflow.
+     */
     public WorkflowStartResponse startWorkflow(WorkflowStartRequest request) {
         RoutingDecision decision = queryValidationService.resolveRoutingDecision(
                 request.getUserMessage(),
@@ -51,12 +57,18 @@ public class WorkflowService {
             return buildEndWithoutWorkflowResponse(request.getUserMessage());
         }
 
+        if (decision == RoutingDecision.NOTIFY) {
+            log.info("Rejecting workflow start for notify without cached products: '{}'", request.getUserMessage());
+            return buildNotifyRequiresDataResponse(request.getUserMessage());
+        }
+
         String workflowId = UUID.randomUUID().toString();
 
         AppState initialState = AppState.builder()
                 .workflowId(workflowId)
                 .userMessage(request.getUserMessage())
                 .waitingForUserInput(false)
+                .processing(true)
                 .endWorkflow(false)
                 .products(new ArrayList<>())
                 .conversationHistory(new ArrayList<>())
@@ -71,12 +83,12 @@ public class WorkflowService {
                         .build());
 
         WorkflowExecution execution = WorkflowClient.start(workflow::startSellerWorkflow, initialState);
-        WorkflowQueryResponse state = awaitSettledState(execution.getWorkflowId());
+        log.info("Started workflow {} asynchronously for message='{}'", execution.getWorkflowId(), request.getUserMessage());
 
         return WorkflowStartResponse.builder()
                 .workflowId(execution.getWorkflowId())
                 .message("Seller resolution workflow started")
-                .state(state)
+                .state(buildRunningSnapshot(execution.getWorkflowId(), request.getUserMessage()))
                 .build();
     }
 
@@ -85,7 +97,12 @@ public class WorkflowService {
         return workflow.queryWorkflow();
     }
 
-    public WorkflowQueryResponse signalWorkflow(String workflowId, WorkflowSignalRequest request) {
+    /**
+     * Signals the workflow asynchronously and returns immediately.
+     * Clients should pause briefly, then call {@link #queryWorkflow(String)} for results.
+     * Invalid / irrelevant messages are not signaled.
+     */
+    public WorkflowSignalResponse signalWorkflow(String workflowId, WorkflowSignalRequest request) {
         WorkflowQueryResponse current = queryWorkflow(workflowId);
 
         RoutingDecision decision = queryValidationService.resolveRoutingDecision(
@@ -95,7 +112,12 @@ public class WorkflowService {
 
         if (decision == RoutingDecision.INVALID) {
             log.info("Rejecting workflow signal for irrelevant query on {}: '{}'", workflowId, request.getUserMessage());
-            return buildRejectedSignalResponse(workflowId, request.getUserMessage(), current);
+            return WorkflowSignalResponse.builder()
+                    .workflowId(workflowId)
+                    .message("Query not processed")
+                    .status("REJECTED")
+                    .state(buildRejectedSignalResponse(workflowId, request.getUserMessage(), current))
+                    .build();
         }
 
         SellerWorkflow workflow = workflowClient.newWorkflowStub(SellerWorkflow.class, workflowId);
@@ -103,7 +125,27 @@ public class WorkflowService {
                 .userMessage(request.getUserMessage())
                 .build();
         workflow.userSignal(signalState);
-        return awaitSettledState(workflowId);
+        log.info("Signaled workflow {} asynchronously for message='{}'", workflowId, request.getUserMessage());
+
+        return WorkflowSignalResponse.builder()
+                .workflowId(workflowId)
+                .message("Signal accepted")
+                .status("RUNNING")
+                .state(buildRunningSnapshot(workflowId, request.getUserMessage()))
+                .build();
+    }
+
+    private WorkflowQueryResponse buildRunningSnapshot(String workflowId, String userMessage) {
+        return WorkflowQueryResponse.builder()
+                .workflowId(workflowId)
+                .status("RUNNING")
+                .userMessage(userMessage)
+                .assistantMessage(null)
+                .waitingForUserInput(false)
+                .processing(true)
+                .endWorkflow(false)
+                .products(new ArrayList<>())
+                .build();
     }
 
     private WorkflowStartResponse buildRejectedStartResponse(String userMessage) {
@@ -115,10 +157,29 @@ public class WorkflowService {
                         .assistantMessage(SellerChatbotMessages.buildInvalidQueryMessage())
                         .status("REJECTED")
                         .waitingForUserInput(true)
+                        .processing(false)
                         .endWorkflow(false)
                         .routingDecision(RoutingDecision.INVALID)
                         .products(new ArrayList<>())
                         .errorMessage("Invalid or unsupported request")
+                        .build())
+                .build();
+    }
+
+    private WorkflowStartResponse buildNotifyRequiresDataResponse(String userMessage) {
+        return WorkflowStartResponse.builder()
+                .workflowId(null)
+                .message("Notification requires loaded products")
+                .state(WorkflowQueryResponse.builder()
+                        .userMessage(userMessage)
+                        .assistantMessage(SellerChatbotMessages.NOTIFY_REQUIRES_DATA)
+                        .status("REJECTED")
+                        .waitingForUserInput(true)
+                        .processing(false)
+                        .endWorkflow(false)
+                        .routingDecision(RoutingDecision.NOTIFY)
+                        .products(new ArrayList<>())
+                        .errorMessage("Fetch products before notifying")
                         .build())
                 .build();
     }
@@ -136,6 +197,7 @@ public class WorkflowService {
                         .assistantMessage(assistantMessage)
                         .status("COMPLETED")
                         .waitingForUserInput(false)
+                        .processing(false)
                         .endWorkflow(true)
                         .routingDecision(RoutingDecision.END)
                         .products(new ArrayList<>())
@@ -150,44 +212,18 @@ public class WorkflowService {
 
         return WorkflowQueryResponse.builder()
                 .workflowId(workflowId)
-                .status(current.getStatus() == null ? "WAITING_FOR_USER_INPUT" : current.getStatus())
+                .status("REJECTED")
                 .userMessage(userMessage)
                 .assistantMessage(SellerChatbotMessages.buildInvalidQueryMessage())
                 .previousMessage(current.getAssistantMessage())
                 .waitingForUserInput(true)
+                .processing(false)
                 .endWorkflow(false)
                 .routingDecision(RoutingDecision.INVALID)
                 .products(current.getProducts())
                 .lastQueryParams(current.getLastQueryParams())
+                .lastNotification(current.getLastNotification())
                 .errorMessage("Invalid or unsupported request")
                 .build();
-    }
-
-    /**
-     * Polls until the workflow is waiting for the next user message or has ended.
-     * LLM + Seller API activities can take several seconds.
-     */
-    private WorkflowQueryResponse awaitSettledState(String workflowId) {
-        long deadline = System.currentTimeMillis() + 90_000;
-        WorkflowQueryResponse latest = queryWorkflow(workflowId);
-
-        while (System.currentTimeMillis() < deadline) {
-            if (latest.isWaitingForUserInput() || latest.isEndWorkflow()) {
-                return latest;
-            }
-            sleepQuietly(400);
-            latest = queryWorkflow(workflowId);
-        }
-
-        log.warn("Timed out waiting for workflow {} to settle; returning latest snapshot", workflowId);
-        return latest;
-    }
-
-    private void sleepQuietly(long millis) {
-        try {
-            Thread.sleep(millis);
-        } catch (InterruptedException e) {
-            Thread.currentThread().interrupt();
-        }
     }
 }

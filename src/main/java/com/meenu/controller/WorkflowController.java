@@ -2,6 +2,7 @@ package com.meenu.controller;
 
 import com.meenu.model.dto.WorkflowQueryResponse;
 import com.meenu.model.dto.WorkflowSignalRequest;
+import com.meenu.model.dto.WorkflowSignalResponse;
 import com.meenu.model.dto.WorkflowStartRequest;
 import com.meenu.model.dto.WorkflowStartResponse;
 import com.meenu.service.WorkflowService;
@@ -35,12 +36,13 @@ public class WorkflowController {
 
     @Operation(
             summary = "Start seller resolution workflow",
-            description = "Starts a Temporal SellerWorkflow from a natural-language Meenu user query. "
-                    + "A unique workflow id (UUID) is generated server-side and returned in the response.")
+            description = "Starts a Temporal SellerWorkflow asynchronously and returns the workflow id immediately. "
+                    + "Activities continue in the background — clients should pause, then call GET /query/{workflowId}. "
+                    + "Invalid or irrelevant messages do not start a workflow.")
     @ApiResponses({
             @ApiResponse(
                     responseCode = "201",
-                    description = "Workflow started",
+                    description = "Workflow started (or rejected synchronously for invalid/end messages)",
                     content = @Content(schema = @Schema(implementation = WorkflowStartResponse.class))),
             @ApiResponse(responseCode = "400", description = "Invalid request")
     })
@@ -68,18 +70,21 @@ public class WorkflowController {
 
     @Operation(
             summary = "Signal workflow with user input",
-            description = "Resumes a paused human-in-the-loop workflow with the next Meenu chat message.")
+            description = "Signals a paused human-in-the-loop workflow asynchronously and returns immediately. "
+                    + "Clients should pause, then call GET /query/{workflowId} for results. "
+                    + "Invalid or irrelevant messages are rejected without signaling.")
     @ApiResponses({
             @ApiResponse(
                     responseCode = "200",
-                    description = "Signal accepted; returns refreshed workflow snapshot",
-                    content = @Content(schema = @Schema(implementation = WorkflowQueryResponse.class))),
+                    description = "Signal accepted (RUNNING) or rejected (REJECTED)",
+                    content = @Content(schema = @Schema(implementation = WorkflowSignalResponse.class))),
             @ApiResponse(responseCode = "404", description = "Workflow not found")
     })
     @PostMapping("/signal/{workflowId}")
-    public ResponseEntity<WorkflowQueryResponse> signal(
+    public ResponseEntity<WorkflowSignalResponse> signal(
             @Parameter(description = "Temporal workflow id") @PathVariable String workflowId,
             @Valid @RequestBody WorkflowSignalRequest request) {
         return ResponseEntity.ok(workflowService.signalWorkflow(workflowId, request));
     }
 }
+
