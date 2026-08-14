@@ -51,11 +51,21 @@ Swagger UI: [http://localhost:8082/swagger-ui.html](http://localhost:8082/swagge
    ```
    SMTP `localhost:1025`, UI [http://localhost:8025](http://localhost:8025), recipient `local_test@seller.com`
 3. SellerMaintainance on port `8081`
-4. OpenAI API key:
+4. LLM API key — **Anthropic** or OpenAI-compatible (**not** a Cursor API key):
    ```bash
-   export OPENAI_API_KEY=sk-...
-   export MEENU_AI_MODEL=gpt-4o-mini
+   # Anthropic / Claude
+   export MEENU_AI_PROVIDER=anthropic
+   export ANTHROPIC_API_KEY=sk-ant-...
+   export MEENU_AI_MODEL=claude-3-5-haiku-latest
+
+   # Or OpenAI / OpenRouter / Groq / Ollama
+   # export MEENU_AI_PROVIDER=openai
+   # export OPENAI_API_KEY=sk-...
+   # export MEENU_AI_MODEL=gpt-4o-mini
+   # export MEENU_AI_BASE_URL=https://openrouter.ai/api/v1
    ```
+   With `MEENU_AI_PROVIDER=auto` (default), an `ANTHROPIC_API_KEY` / `sk-ant-...` key
+   selects Anthropic automatically.
 
 ## Run
 

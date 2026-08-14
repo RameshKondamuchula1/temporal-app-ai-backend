@@ -34,12 +34,21 @@ server:
 
 meenu:
   ai:
-    api-key: {OPENAI_KEY}
-    model-name: gpt-5.4-mini
+    # provider: auto | anthropic | openai
+    # auto → anthropic when ANTHROPIC_API_KEY / sk-ant-... is present, else openai-compatible.
+    provider: ${MEENU_AI_PROVIDER:auto}
+    # Prefer env vars — do not commit real keys.
+    # Anthropic: ANTHROPIC_API_KEY or MEENU_AI_API_KEY (sk-ant-...)
+    # OpenAI / OpenRouter / Groq / Ollama: OPENAI_API_KEY or MEENU_AI_API_KEY
+    api-key: ${MEENU_AI_API_KEY:${ANTHROPIC_API_KEY:${OPENAI_API_KEY:}}}
+    # Optional custom base URL (OpenAI-compatible gateways, or Anthropic proxy).
+    base-url: ${MEENU_AI_BASE_URL:}
+    # Defaults: claude-3-5-haiku-latest (anthropic) or gpt-4o-mini (openai) when empty.
+    model-name: ${MEENU_AI_MODEL:}
     temperature: 0.1
     timeout-seconds: 60
   seller:
-    base-url: http://localhost:8081
+    base-url: ${SELLER_MAINTENANCE_BASE_URL:http://localhost:8081}
   temporal:
     task-queue: seller-resolution-queue
     workflow-execution-timeout-minutes: 20
