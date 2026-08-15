@@ -30,5 +30,6 @@ public class WorkflowQueryResponse {
     private List<AppState.ProductReport> products;
     private AppState.ProductQueryParams lastQueryParams;
     private NotificationModels.NotificationResult lastNotification;
+    private NotificationModels.NotificationBatch lastNotificationBatch;
     private String errorMessage;
 }

@@ -26,10 +26,20 @@ public final class NotificationModels {
     @AllArgsConstructor
     public static class NotifyIntent implements Serializable {
         private NotificationKind kind;
-        /** Brand for dealer notify (Samsung, Apple, …). */
+        /** Brand for dealer notify (Samsung, Apple, …). Null + fanOutAll → every brand in cache. */
         private String brand;
-        /** Marketplace for platform notify (AMAZON, …). */
+        /** Marketplace for platform notify (AMAZON, …). Null + fanOutAll → every marketplace in cache. */
         private String platformName;
+        /**
+         * When true, send one email per brand (dealer defects) or per platform (pending payment/delivery/return)
+         * discovered in the cached products — used for short follow-ups like "notify" / "email them".
+         */
+        private Boolean fanOutAll;
+        /**
+         * When true with defect context: also email each marketplace about those defect rows
+         * (delivery status included), then email the supplier/dealer(s).
+         */
+        private Boolean alsoNotifyPlatforms;
         private String interpretation;
     }
 
@@ -44,6 +54,7 @@ public final class NotificationModels {
         private String amount;
         private String platformName;
         private String paymentStatus;
+        private String deliveryStatus;
         private String remarks;
         private String defectReason;
     }
@@ -76,5 +87,22 @@ public final class NotificationModels {
         /** fingerprint → last reminder number sent. */
         @Builder.Default
         private Map<String, Integer> countsByFingerprint = new HashMap<>();
+    }
+
+    /**
+     * Multi-email notify result (fan-out). Overview text is also mirrored on {@link AppState#getAssistantMessage()}.
+     */
+    @Data
+    @Builder
+    @NoArgsConstructor
+    @AllArgsConstructor
+    public static class NotificationBatch implements Serializable {
+        private String overviewMessage;
+        private int emailsAttempted;
+        private int emailsSent;
+        private int emailsFailed;
+        private int totalRows;
+        @Builder.Default
+        private List<NotificationResult> results = new ArrayList<>();
     }
 }

@@ -13,8 +13,9 @@ public final class SellerChatbotMessages {
 
     public static final String NOTIFY_REQUIRES_DATA =
             "Please fetch the relevant orders first (for example defect products or pending payments), "
-                    + "then ask me to notify the dealer or platform. "
-                    + "Example: show last Monday defects products → Notify Samsung dealer about defects.";
+                    + "then say notify / notify them / send email. "
+                    + "Example: show last Monday defects products from Amazon → notify "
+                    + "(emails each dealer brand in that result).";
 
     public static final List<String> QUERY_SUGGESTIONS = List.of(
             "Fetch me products status of last 7 days orders",
@@ -22,6 +23,8 @@ public final class SellerChatbotMessages {
             "Fetch me Last day orders please",
             "Show Flipkart orders with payment pending",
             "Get delivered Amazon orders from last week",
+            "show last Monday defects products from Amazon",
+            "notify",
             "Notify Samsung dealer about defects",
             "Notify Amazon for pending payments",
             "Notify again");

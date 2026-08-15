@@ -223,6 +223,7 @@ public class WorkflowService {
                 .products(current.getProducts())
                 .lastQueryParams(current.getLastQueryParams())
                 .lastNotification(current.getLastNotification())
+                .lastNotificationBatch(current.getLastNotificationBatch())
                 .errorMessage("Invalid or unsupported request")
                 .build();
     }

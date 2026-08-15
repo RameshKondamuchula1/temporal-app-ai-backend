@@ -25,6 +25,8 @@ public class AppState implements Serializable {
 
     private String workflowId;
     private String userMessage;
+    /** Prior user turn text (for short follow-up notify context). */
+    private String previousUserMessage;
     private String previousMessage;
     private String assistantMessage;
 
@@ -48,8 +50,11 @@ public class AppState implements Serializable {
 
     private ProductQueryParams lastQueryParams;
 
-    /** Latest notification attempt (success or failure) for UI table view. */
+    /** Latest single notification (first of a fan-out batch) for backward-compatible UI. */
     private NotificationModels.NotificationResult lastNotification;
+
+    /** Full multi-email notify overview when fan-out sends to several dealers/platforms. */
+    private NotificationModels.NotificationBatch lastNotificationBatch;
 
     /** Last resolved notify intent — reused for "notify again" / "send again" follow-ups. */
     private NotificationModels.NotifyIntent lastNotifyIntent;

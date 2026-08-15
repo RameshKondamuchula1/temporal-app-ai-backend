@@ -111,6 +111,7 @@ public class SellerWorkflowImpl implements SellerWorkflow {
                 .products(appState.getProducts())
                 .lastQueryParams(appState.getLastQueryParams())
                 .lastNotification(appState.getLastNotification())
+                .lastNotificationBatch(appState.getLastNotificationBatch())
                 .errorMessage(appState.getErrorMessage())
                 .build();
     }
@@ -121,6 +122,10 @@ public class SellerWorkflowImpl implements SellerWorkflow {
         }
         appState.setPreviousMessage(appState.getAssistantMessage());
         if (incoming.getUserMessage() != null) {
+            // Keep prior user text for short "notify" / "email them" follow-ups.
+            if (appState.getUserMessage() != null) {
+                appState.setPreviousUserMessage(appState.getUserMessage());
+            }
             appState.setUserMessage(incoming.getUserMessage());
             appendHistory("user: " + incoming.getUserMessage());
         }
@@ -200,6 +205,7 @@ public class SellerWorkflowImpl implements SellerWorkflow {
             appState.setReminderLedger(updated.getReminderLedger());
         }
         appState.setLastNotification(updated.getLastNotification());
+        appState.setLastNotificationBatch(updated.getLastNotificationBatch());
         if (updated.getLastNotifyIntent() != null) {
             appState.setLastNotifyIntent(updated.getLastNotifyIntent());
         }
@@ -211,7 +217,9 @@ public class SellerWorkflowImpl implements SellerWorkflow {
         appState.setProducts(new ArrayList<>());
         appState.setLastQueryParams(null);
         appState.setLastNotification(null);
+        appState.setLastNotificationBatch(null);
         appState.setLastNotifyIntent(null);
+        appState.setPreviousUserMessage(null);
         appState.setReminderLedger(NotificationModels.ReminderLedger.builder()
                 .countsByFingerprint(new HashMap<>())
                 .build());

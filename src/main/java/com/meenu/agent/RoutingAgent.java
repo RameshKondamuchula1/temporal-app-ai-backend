@@ -29,11 +29,17 @@ public interface RoutingAgent {
             === Route to NOTIFY when (email / reminder / notify intents) ===
             Prefer NOTIFY over GET_PRODUCTS for these, especially when products are already loaded
             (product_count > 0):
-            - "Send email to Samsung", "Notify Samsung dealer about defects", "drop a remainder to Apple"
-            - "Notify Amazon for pending payments", "email to amazon regarding pending delivery",
+            - Short contextual follow-ups after a product fetch (fan-out / dual emails from cached rows):
+              "notify", "notify them", "notify defects", "notify damage", "send email", "email them",
+              "notify pending payments", "notify payments", "email them for payments",
+              "notify pending deliveries", "notify deliveries", "drop a reminder", "drop a remainder"
+              After a defect query (e.g. defects of Samsung from Amazon / defects of Apple last week),
+              NOTIFY means: email each marketplace about those defects (with delivery status) AND email the supplier.
+            - Explicit single targets:
+              "Send email to Samsung", "Notify Samsung dealer about defects", "drop a remainder to Apple",
+              "Notify Amazon for pending payments", "email to amazon regarding pending delivery",
               "Notify Amazon for pending return", "drop remainder to Amazon about pending payments"
-            - Any "send email", "notify …", "drop a remainder/reminder" directed at a brand or platform
-            - Follow-up resend phrases (reuse previous notification):
+            - Follow-up resend phrases (reuse previous notification grouping):
               "notify again", "send again", "email again", "resend", "send reminder again",
               "drop remainder again", "reminder again", "notify once more", "send the same email again",
               "send another reminder", "remind them again"
