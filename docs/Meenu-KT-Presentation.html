@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Meenu — KT Presentation</title>
+  <style>
+    :root {
+      --bg: #0b1220;
+      --card: #121a2b;
+      --text: #e8eefc;
+      --muted: #9db0d0;
+      --accent: #5b8cff;
+      --accent2: #3dd6c6;
+      --line: #24314d;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Segoe UI", system-ui, sans-serif;
+    }
+    .deck {
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+    }
+    .slide {
+      display: none;
+      flex: 1;
+      padding: 3.5rem 4.5rem 5rem;
+      max-width: 1100px;
+      margin: 0 auto;
+      width: 100%;
+    }
+    .slide.active { display: flex; flex-direction: column; justify-content: center; }
+    h1 { font-size: 2.6rem; margin: 0 0 0.75rem; letter-spacing: -0.03em; }
+    h2 { font-size: 2rem; margin: 0 0 1rem; color: var(--accent); }
+    h3 { margin: 1rem 0 0.4rem; font-size: 1.15rem; color: var(--accent2); }
+    p, li { font-size: 1.15rem; line-height: 1.5; color: var(--text); }
+    .muted { color: var(--muted); }
+    ul { margin: 0.4rem 0 0; padding-left: 1.2rem; }
+    li + li { margin-top: 0.35rem; }
+    .eyebrow {
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      font-size: 0.8rem;
+      color: var(--accent2);
+      margin-bottom: 0.75rem;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1rem;
+      margin-top: 1rem;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 0.85rem;
+      padding: 1rem 1.1rem;
+    }
+    .card strong { color: var(--accent); }
+    pre {
+      background: #070b14;
+      border: 1px solid var(--line);
+      border-radius: 0.75rem;
+      padding: 1rem 1.1rem;
+      overflow: auto;
+      font-size: 0.92rem;
+      line-height: 1.4;
+      color: #cfe0ff;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 0.75rem;
+      font-size: 1rem;
+    }
+    th, td {
+      border-bottom: 1px solid var(--line);
+      text-align: left;
+      padding: 0.55rem 0.4rem;
+      vertical-align: top;
+    }
+    th { color: var(--accent2); font-weight: 600; }
+    .footer {
+      position: fixed;
+      left: 0; right: 0; bottom: 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.75rem 1.25rem;
+      background: rgba(7, 11, 20, 0.92);
+      border-top: 1px solid var(--line);
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+    .nav button {
+      background: transparent;
+      border: 1px solid var(--line);
+      color: var(--text);
+      border-radius: 0.4rem;
+      padding: 0.35rem 0.7rem;
+      cursor: pointer;
+      margin-left: 0.35rem;
+    }
+    .nav button:hover { border-color: var(--accent); color: #fff; }
+    .title-slide h1 { font-size: 3rem; }
+    .two-col {
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 1.25rem;
+      align-items: start;
+    }
+    @media (max-width: 800px) {
+      .slide { padding: 2rem 1.25rem 4.5rem; }
+      .grid, .two-col { grid-template-columns: 1fr; }
+      h1 { font-size: 2rem; }
+      h2 { font-size: 1.5rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="deck">
+    <!-- 1 -->
+    <section class="slide active title-slide">
+      <div class="eyebrow">Knowledge Transfer</div>
+      <h1>Meenu Seller Chatbot</h1>
+      <p class="muted">UI → Temporal AI backend → Seller API → Notifications</p>
+      <p>HLD + LLD overview for new joiners</p>
+    </section>
+
+    <!-- 2 -->
+    <section class="slide">
+      <h2>What is Meenu?</h2>
+      <ul>
+        <li>AI chatbot for <strong>seller operations</strong></li>
+        <li>Natural language queries on orders, delivery, payments, returns, defects</li>
+        <li>Table / analytics / CSV in the web UI</li>
+        <li>Email notifications to <strong>dealers</strong> and <strong>platforms</strong></li>
+        <li>Multi-turn chat state owned by <strong>Temporal</strong></li>
+      </ul>
+    </section>
+
+    <!-- 3 -->
+    <section class="slide">
+      <h2>Tech stack</h2>
+      <div class="grid">
+        <div class="card"><strong>menu-web-ui</strong><br/>React 19 + TypeScript + Vite · :5173</div>
+        <div class="card"><strong>temporal-app-ai-backend</strong><br/>Java 17 · Spring Boot · Temporal · LangChain4j · :8082</div>
+        <div class="card"><strong>SellerMaintainance</strong><br/>Spring Boot · JPA · H2 · :8081</div>
+        <div class="card"><strong>cursor-openai-bridge</strong><br/>Node · Express · Cursor SDK · :8464 (optional)</div>
+      </div>
+      <p class="muted" style="margin-top:1rem">Infra: Temporal :7233 · MailHog :1025 / :8025</p>
+    </section>
+
+    <!-- 4 -->
+    <section class="slide">
+      <h2>HLD — System context</h2>
+      <pre>Browser UI :5173
+   │  POST /start  POST /signal/{id}  GET /query/{id}
+   ▼
+Meenu backend :8082  ──► Temporal SellerWorkflow (seller-resolution-queue)
+   ├─ LangChain4j ChatModel (OpenAI / Anthropic / Cursor bridge)
+   ├─ SellerMaintainance :8081  GET /api/seller/getReport
+   └─ SMTP → MailHog (local notify)</pre>
+    </section>
+
+    <!-- 5 -->
+    <section class="slide">
+      <h2>Services we provide</h2>
+      <div class="grid">
+        <div class="card">NL order / status queries</div>
+        <div class="card">Multi-turn durable chat</div>
+        <div class="card">Table · Analytics · CSV</div>
+        <div class="card">Email notify + reminders</div>
+        <div class="card">Fan-out (1 request → many emails)</div>
+        <div class="card">Swap LLM provider via env</div>
+      </div>
+    </section>
+
+    <!-- 6 -->
+    <section class="slide">
+      <h2>UI interaction model</h2>
+      <div class="two-col">
+        <div>
+          <ul>
+            <li>First message → <code>POST /start</code></li>
+            <li>Follow-ups → <code>POST /signal/{workflowId}</code></li>
+            <li>Then poll <code>GET /query/{id}</code></li>
+            <li>Delay 1.5s, poll every 1s, timeout 90s</li>
+            <li>Wait until <code>processing=false</code></li>
+          </ul>
+        </div>
+        <div class="card">
+          <strong>Why?</strong>
+          <p>Start/signal return immediately. Activities (LLM, seller HTTP, mail) run async inside Temporal.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7 -->
+    <section class="slide">
+      <h2>Temporal orchestration</h2>
+      <ul>
+        <li><strong>Workflow:</strong> <code>SellerWorkflowImpl</code></li>
+        <li><strong>Queue:</strong> <code>seller-resolution-queue</code></li>
+        <li><strong>Activities:</strong> Routing · GetProducts · NotifyEmail</li>
+        <li><strong>Agents (LLM):</strong> Routing · QueryParams · Format · NotifyIntent</li>
+      </ul>
+      <pre>beginTurn → route → GET_PRODUCTS | NOTIFY | INVALID | END
+                 ↓
+         keep products until Thank You / END</pre>
+    </section>
+
+    <!-- 8 -->
+    <section class="slide">
+      <h2>Per-turn flow (LLD)</h2>
+      <pre>1. RoutingActivity → RoutingDecision
+2a. GET_PRODUCTS
+      QueryParameterAgent → Seller API → FormatMessageAgent
+2b. NOTIFY
+      NotifyIntent (+ context) → expandTargets → emails
+2c. INVALID / END
+      canned reply; END clears cache
+3. Query API exposes AppState snapshot to UI</pre>
+    </section>
+
+    <!-- 9 -->
+    <section class="slide">
+      <h2>AppState (what we cache)</h2>
+      <table>
+        <tr><th>Area</th><th>Fields</th></tr>
+        <tr><td>Control</td><td>processing, waitingForUserInput, endWorkflow, routingDecision</td></tr>
+        <tr><td>Chat</td><td>userMessage, previousUserMessage, assistantMessage</td></tr>
+        <tr><td>Products</td><td>products, lastQueryParams</td></tr>
+        <tr><td>Notify</td><td>lastNotifyIntent, lastNotification(Batch), reminderLedger</td></tr>
+      </table>
+    </section>
+
+    <!-- 10 -->
+    <section class="slide">
+      <h2>Notifications (product highlight)</h2>
+      <ul>
+        <li>Load data first, then short phrases: <em>notify / email them / notify defects</em></li>
+        <li><strong>Defects:</strong> email each platform (Delivery Status) <em>and</em> supplier</li>
+        <li><strong>Pending payments:</strong> email each marketplace (skip own website)</li>
+        <li><strong>notify again:</strong> Reminder 2, 3…</li>
+        <li>UI shows notification overview with per-recipient tabs</li>
+      </ul>
+    </section>
+
+    <!-- 11 -->
+    <section class="slide">
+      <h2>LLM providers</h2>
+      <table>
+        <tr><th>Provider</th><th>How</th></tr>
+        <tr><td>OpenAI</td><td>LangChain OpenAiChatModel</td></tr>
+        <tr><td>Anthropic / Claude</td><td>LangChain AnthropicChatModel</td></tr>
+        <tr><td>Cursor</td><td>OpenAI client → bridge :8464 → Cursor SDK</td></tr>
+      </table>
+      <p class="muted">Agents never change — only <code>AiConfig</code> / env switches the model.</p>
+    </section>
+
+    <!-- 12 -->
+    <section class="slide">
+      <h2>Local bring-up</h2>
+      <ol>
+        <li>Temporal (:7233)</li>
+        <li>MailHog (:1025 / :8025)</li>
+        <li>SellerMaintainance (:8081)</li>
+        <li>Optional Cursor bridge (:8464)</li>
+        <li>Meenu backend (:8082)</li>
+        <li>UI (:5173)</li>
+      </ol>
+      <p class="muted">Full commands are in the KT markdown document.</p>
+    </section>
+
+    <!-- 13 -->
+    <section class="slide">
+      <h2>Day-1 mental model</h2>
+      <div class="card">
+        <p>UI is a thin poller. Temporal owns conversation. Activities do I/O. Agents interpret language. Seller API is the data source. MailHog is the notify sink. Cursor bridge is an optional OpenAI-shaped sidecar.</p>
+      </div>
+      <p style="margin-top:1.25rem" class="muted">Detailed KT: <code>docs/Meenu-System-Overview-KT.md</code></p>
+    </section>
+
+    <!-- 14 -->
+    <section class="slide title-slide">
+      <div class="eyebrow">Thanks</div>
+      <h1>Questions?</h1>
+      <p class="muted">Meenu KT · HLD + LLD</p>
+    </section>
+  </div>
+
+  <div class="footer">
+    <span id="counter">1 / 14</span>
+    <span>← → or click buttons · F for fullscreen</span>
+    <div class="nav">
+      <button type="button" id="prev">Prev</button>
+      <button type="button" id="next">Next</button>
+    </div>
+  </div>
+
+  <script>
+    const slides = [...document.querySelectorAll('.slide')];
+    let i = 0;
+    function show(n) {
+      i = Math.max(0, Math.min(slides.length - 1, n));
+      slides.forEach((s, idx) => s.classList.toggle('active', idx === i));
+      document.getElementById('counter').textContent = `${i + 1} / ${slides.length}`;
+    }
+    document.getElementById('prev').onclick = () => show(i - 1);
+    document.getElementById('next').onclick = () => show(i + 1);
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') {
+        e.preventDefault();
+        show(i + 1);
+      } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+        e.preventDefault();
+        show(i - 1);
+      } else if (e.key === 'f' || e.key === 'F') {
+        if (!document.fullscreenElement) document.documentElement.requestFullscreen();
+        else document.exitFullscreen();
+      } else if (e.key === 'Home') show(0);
+      else if (e.key === 'End') show(slides.length - 1);
+    });
+  </script>
+</body>
+</html>
