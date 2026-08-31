@@ -66,13 +66,25 @@ Swagger UI: [http://localhost:8082/swagger-ui.html](http://localhost:8082/swagge
    # export ANTHROPIC_API_KEY=sk-ant-...
    # export MEENU_AI_MODEL=claude-3-5-haiku-latest
 
-   # Or OpenAI / OpenRouter / Groq / Ollama
+   # Or OpenAI / OpenRouter / Groq
    # export MEENU_AI_PROVIDER=openai
    # export OPENAI_API_KEY=sk-...
+   # export MEENU_AI_MODEL=gpt-4o-mini
+   # Optional OpenAI-compatible gateway:
+   # export MEENU_AI_BASE_URL=https://openrouter.ai/api/v1
+
+   # Or Ollama (local OpenAI-compatible API — no dedicated ollama provider)
+   # ollama pull llama3.2
+   # export MEENU_AI_PROVIDER=openai
+   # export MEENU_AI_BASE_URL=http://localhost:11434/v1
+   # export MEENU_AI_MODEL=llama3.2
+   # export OPENAI_API_KEY=ollama   # any non-empty placeholder; Ollama usually ignores it
    ```
    Cursor has **no** official `/v1/chat/completions` API. Meenu uses the standalone
    `cursor-openai-bridge` (`@cursor/sdk` Agent.prompt) as the wrapper.
    Inference still bills to your Cursor plan/usage.
+   Ollama is supported the same way as other OpenAI-compatible endpoints: `provider=openai`
+   + `MEENU_AI_BASE_URL=http://localhost:11434/v1`.
 
 ## Cursor OpenAI bridge
 
@@ -93,7 +105,7 @@ npm install && npm start
 
 See that project's `README.md` for full steps.
 
-## Multi-provider overview (OpenAI, Claude, Cursor)
+## Multi-provider overview (OpenAI, Claude, Cursor, Ollama)
 
 Cursor AI logic is **separated** from the Meenu service into standalone `cursor-openai-bridge`.
 Meenu agents only depend on a LangChain4j `ChatModel` bean (`AiConfig`). Switching providers is
@@ -105,7 +117,7 @@ Meenu agents (Routing / Query / Notify / Format)
         ▼
    ChatModel bean (AiConfig)
         │
-        ├── provider=openai     → OpenAiChatModel     → OpenAI (or OpenAI-compatible URL)
+        ├── provider=openai     → OpenAiChatModel     → OpenAI / OpenRouter / Groq / Ollama (via base-url)
         ├── provider=anthropic  → AnthropicChatModel  → Claude / Anthropic Messages API
         └── provider=cursor     → OpenAiChatModel     → http://localhost:8464/v1
                                                           │
@@ -121,21 +133,46 @@ Meenu agents (Routing / Query / Notify / Format)
 | **OpenAI** | Inside Meenu (`langchain4j-open-ai`) | No | `MEENU_AI_PROVIDER=openai` + `OPENAI_API_KEY` |
 | **Claude** | Inside Meenu (`langchain4j-anthropic`) | No | `MEENU_AI_PROVIDER=anthropic` + `ANTHROPIC_API_KEY` |
 | **Cursor** | Outside Meenu (`cursor-openai-bridge`) | Yes (`:8464`) | `MEENU_AI_PROVIDER=cursor` + `CURSOR_API_KEY` + bridge running |
+| **Ollama** | Inside Meenu (same OpenAI client + local base URL) | No | `MEENU_AI_PROVIDER=openai` + `MEENU_AI_BASE_URL=http://localhost:11434/v1` + model name |
+
+There is **no** dedicated `MEENU_AI_PROVIDER=ollama`. Use the OpenAI-compatible path.
 
 `MEENU_AI_PROVIDER=auto` picks cursor → anthropic → openai from env / key shape (`crsr_` / `sk-ant-` / default OpenAI).
 
 ### Why this approach works
 
 - **OpenAI & Claude** use native LangChain4j clients — no Cursor SDK in the Java process.
+- **Ollama / OpenRouter / Groq** reuse `OpenAiChatModel` with `MEENU_AI_BASE_URL`.
 - **Cursor** has no official `/v1/chat/completions` API, so Meenu talks to the bridge as if it were OpenAI; the bridge wraps `@cursor/sdk`.
 - Agents (`RoutingAgent`, `GetProductsQueryParameterAgent`, `NotifyIntentAgent`, `FormatMessageAgent`) are provider-agnostic.
+
+### Ollama setup
+
+```bash
+# 1) Install/start Ollama and pull a model
+ollama pull llama3.2
+
+# 2) Point Meenu at Ollama's OpenAI-compatible endpoint
+export MEENU_AI_PROVIDER=openai
+export MEENU_AI_BASE_URL=http://localhost:11434/v1
+export MEENU_AI_MODEL=llama3.2          # or mistral, qwen2.5, etc.
+export OPENAI_API_KEY=ollama            # any non-empty placeholder
+
+cd /Users/koramesh/Downloads/myrepos/temporal-app-ai-backend
+./mvnw spring-boot:run
+```
+
+Notes:
+- Structured JSON / tool-style agent outputs may be weaker than GPT/Claude depending on the local model.
+- Increase `meenu.ai.timeout-seconds` (or env equivalent) if local inference is slow.
 
 ### Smoke-test checklist
 
 1. **OpenAI** — start Meenu with OpenAI env; run a status query → products return.
 2. **Claude** — same query with Anthropic env → same routing/query agents work.
 3. **Cursor** — start bridge (`GET http://localhost:8464/health` OK), then Meenu with Cursor env → chat completions succeed.
-4. Stop the bridge while `provider=cursor` → LLM calls fail (expected). OpenAI/Claude still work without the bridge.
+4. **Ollama** — Ollama running + model pulled; Meenu with `base-url=http://localhost:11434/v1` → chat completions succeed.
+5. Stop the bridge while `provider=cursor` → LLM calls fail (expected). OpenAI/Claude/Ollama still work without the bridge.
 
 **Cursor caveats:** bridge is non-streaming; tool/JSON structured output is adapted in the bridge; latency is usually higher than direct OpenAI/Anthropic.
 
