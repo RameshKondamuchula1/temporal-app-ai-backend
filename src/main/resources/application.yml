@@ -36,16 +36,16 @@ meenu:
   ai:
     # provider: auto | cursor | anthropic | openai
     # auto → cursor if CURSOR_API_KEY / crsr_... present, else anthropic if sk-ant-..., else openai.
-    provider: ${MEENU_AI_PROVIDER:auto}
+    provider: cursor
     # Prefer env vars — do not commit real keys.
     # Cursor: CURSOR_API_KEY (+ run standalone cursor-openai-bridge on :8464)
     # Anthropic: ANTHROPIC_API_KEY
     # OpenAI / gateways: OPENAI_API_KEY or MEENU_AI_API_KEY
     api-key: ${MEENU_AI_API_KEY:${ANTHROPIC_API_KEY:${OPENAI_API_KEY:}}}
     # Cursor default bridge: http://localhost:8464/v1
-    base-url: ${MEENU_AI_BASE_URL:}
+    base-url: http://localhost:8464/v1
     # Defaults depend on provider when empty (grok-4.6 / composer-2.5 / claude-3-5-haiku-latest / gpt-4o-mini).
-    model-name: ${MEENU_AI_MODEL:}
+    model-name: grok-4.6
     temperature: 0.1
     timeout-seconds: 120
   seller:
